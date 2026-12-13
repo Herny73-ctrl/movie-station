@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+  <category label="Fiók">
+    <setting label="E-mail" type="text" id="email" default=""/>
+    <setting label="Jelszó" type="text" id="password" option="hidden" default=""/>
+    <setting label="Belépés e-maillel és jelszóval" type="action" action="RunPlugin(plugin://plugin.video.dumatv/?action=login_password)"/>
+    <setting label="Belépés TV-kóddal (dumatv.hu/tvlogin)" type="action" action="RunPlugin(plugin://plugin.video.dumatv/?action=login_device)"/>
+    <setting label="Kijelentkezés" type="action" action="RunPlugin(plugin://plugin.video.dumatv/?action=logout)"/>
+  </category>
+  <category label="Lejátszás">
+    <setting label="DASH előnyben (ha van)" type="bool" id="prefer_dash" default="false"/>
+    <setting label="inputstream.adaptive használata" type="bool" id="use_adaptive" default="false"/>
+    <setting label="Elemek oldalanként" type="number" id="page_size" default="50"/>
+  </category>
+</settings>

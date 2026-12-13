@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.dumatv" name="DumaTV" version="0.1.4" provider-name="haikoto">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="hu_HU">DumaTV – a Dumaszínház videótára</summary>
+    <description lang="hu_HU">A dumatv.hu tartalmai Kodiban: legújabb videók, sorozatok és műsorok kategóriánként, keresés, folytatás és kedvencek. A lejátszáshoz érvényes DumaTV-előfizetés kell; belépés TV-kóddal (dumatv.hu/tvlogin) vagy e-mail + jelszóval.</description>
+    <platform>all</platform>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+    <language>hu</language>
+    <news>0.1.4: a TV-kódos belépés TVisionon is működik (a Monitor-ciklus azonnal kilépett)</news>
+  </extension>
+</addon>
