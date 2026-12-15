@@ -17,7 +17,7 @@
     <language>hu</language>
     <news>0.1.4: a TV-kódos belépés TVisionon is működik (a Monitor-ciklus azonnal kilépett)</news>
   </extension>
-</addon><addon id="plugin.video.ncore.sajat" name="nCore Tv +" version="0.4.4" provider-name="haikoto">
+</addon><addon id="plugin.video.ncore.sajat" name="nCore Tv +" version="0.4.5" provider-name="haikoto">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="plugin.video.elementum" />
