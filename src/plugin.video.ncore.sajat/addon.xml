@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.ncore.sajat" name="nCore Tv +" version="0.4.3" provider-name="haikoto">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+    <import addon="plugin.video.elementum"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py"><provides>video</provides></extension>
+  <extension point="xbmc.addon.metadata">
+    <assets><icon>icon.png</icon></assets>
+    <summary lang="hu">nCore listák és keresés, egy kattintásra induló lejátszás (Elementum).</summary>
+    <platform>all</platform>
+  </extension>
+</addon>

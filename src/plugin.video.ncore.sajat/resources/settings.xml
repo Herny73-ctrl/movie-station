@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+  <category label="Fiók">
+    <setting label="Felhasználónév" type="text" id="username" default=""/>
+    <setting label="Jelszó" type="text" id="password" option="hidden" default=""/>
+    <setting label="Kétlépcsős kód (ha be van kapcsolva)" type="text" id="twofactor" default=""/>
+  </category>
+  <category label="Lista betöltése">
+    <setting label="Sorrend" type="enum" id="sort" values="Legtöbb seeder|Legfrissebb feltöltés|Legtöbbször letöltött|Név szerint" default="0"/>
+    <setting label="Legalább ennyi seeder (0 = mind)" type="number" id="min_seed" default="0"/>
+    <setting label="Megjelenési év ettől (0 = mind)" type="number" id="year_from" default="0"/>
+    <setting label="Megjelenési év eddig (0 = mind)" type="number" id="year_to" default="0"/>
+    <setting label="Adatlap mintaképekkel lejátszás előtt" type="bool" id="show_detail" default="true"/>
+    <setting label="Felbontás" type="enum" id="resolution" values="Mind|4K|1080p|720p" default="0"/>
+    <setting label="Tiltólista (névrészletek vagy tt-azonosítók, vesszővel)" type="text" id="banned" default=""/>
+    <setting label="Műfaj és rövid leírás (IMDb-adatok)" type="bool" id="imdb_info" default="true"/>
+    <setting label="TMDB API-kulcs a magyar leíráshoz (üresen: angol)" type="text" id="tmdb_key" default=""/>
+  </category>
+  <category label="Megjelenő kategóriák">
+    <setting label="Film HD (magyar)" type="bool" id="show_hd_hun" default="true"/>
+    <setting label="Film HD (angol)" type="bool" id="show_hd" default="true"/>
+    <setting label="Film SD (magyar)" type="bool" id="show_xvid_hun" default="true"/>
+    <setting label="Film SD (angol)" type="bool" id="show_xvid" default="true"/>
+    <setting label="Sorozat HD (magyar)" type="bool" id="show_hdser_hun" default="true"/>
+    <setting label="Sorozat HD (angol)" type="bool" id="show_hdser" default="true"/>
+    <setting label="Sorozat SD (magyar)" type="bool" id="show_xvidser_hun" default="true"/>
+    <setting label="Sorozat SD (angol)" type="bool" id="show_xvidser" default="true"/>
+    <setting label="Zene és videoklip" type="bool" id="show_music" default="true"/>
+    <setting label="XXX" type="bool" id="show_xxx" default="false"/>
+  </category>
+</settings>
