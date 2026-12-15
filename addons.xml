@@ -17,7 +17,18 @@
     <language>hu</language>
     <news>0.1.4: a TV-kódos belépés TVisionon is működik (a Monitor-ciklus azonnal kilépett)</news>
   </extension>
-</addon><addon id="plugin.video.elementum" name="Elementum" version="0.1.119" provider-name="elgatito">
+</addon><addon id="plugin.video.ncore.sajat" name="nCore Tv +" version="0.4.3" provider-name="haikoto">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0" />
+    <import addon="plugin.video.elementum" />
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py"><provides>video</provides></extension>
+  <extension point="xbmc.addon.metadata">
+    <assets><icon>icon.png</icon></assets>
+    <summary lang="hu">nCore listák és keresés, egy kattintásra induló lejátszás (Elementum).</summary>
+    <platform>all</platform>
+  </extension>
+</addon><addon id="plugin.video.elementum" name="Elementum" version="0.1.120" provider-name="elgatito">
     <requires>
         <import addon="xbmc.addon" version="16.0.0" />
         <import addon="repository.elementumorg" optional="true" />
