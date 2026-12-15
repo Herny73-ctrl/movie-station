@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""nCore saját: kategóriák, keresés, lejátszás Elementummal. Belépés és lista a nyilvános Jackett ncore.yml alapján."""
+"""nCore Tv +: kategóriák, keresés, lejátszás Elementummal. Belépés és lista a nyilvános Jackett ncore.yml alapján."""
 import html
 import http.cookiejar
 import json
@@ -180,21 +180,37 @@ def imdb_search(query):
             for d in data.get("d", []) if d.get("id", "").startswith("tt")]
 
 
+def lang():
+    """A készülék nyelve (ISO 639-1, pl. "hu"); a TVision/Kodi beállításából jön."""
+    return xbmc.getLanguage(xbmc.ISO_639_1) or "hu"
+
+
+def genre_names(key, series, lg):
+    """{azonosító: név} a TMDB műfaj-listájából a készülék nyelvén (magyarul a beépített lista)."""
+    if lg == "hu":
+        return GENRES
+    data = fetch_json("https://api.themoviedb.org/3/genre/%s/list?%s" % (
+        "tv" if series else "movie", urllib.parse.urlencode({"api_key": key, "language": lg})))
+    return {g["id"]: g["name"] for g in data.get("genres", [])}
+
+
 def summary(tt, series, key=""):
-    """(műfaj, rövid leírás): TMDB-kulccsal magyarul, anélkül a Cinemeta angol leírása magyar műfajjal."""
+    """(műfaj, rövid leírás): TMDB-kulccsal a készülék nyelvén, anélkül a Cinemeta angol leírása magyar műfajjal."""
     if key:
+        lg = lang()
         found = fetch_json("https://api.themoviedb.org/3/find/%s?%s" % (tt, urllib.parse.urlencode(
-            {"api_key": key, "external_source": "imdb_id", "language": "hu-HU"})))
+            {"api_key": key, "external_source": "imdb_id", "language": lg})))
         for r in (found.get("tv_results" if series else "movie_results") or [])[:1]:
             if r.get("overview"):
-                return ", ".join(GENRES[g] for g in r.get("genre_ids", []) if g in GENRES), r["overview"]
+                names = genre_names(key, series, lg)
+                return ", ".join(names[g] for g in r.get("genre_ids", []) if g in names), r["overview"]
     m = fetch_json("https://v3-cinemeta.strem.io/meta/%s/%s.json" % ("series" if series else "movie", tt)).get("meta", {})
     return ", ".join(GENRES_EN.get(g, g) for g in m.get("genres") or []), m.get("description") or ""
 
 
 def summaries(store, wanted, key):
     """{tt: [műfaj, leírás]} a kért (tt, sorozat-e) párokra; párhuzamosan tölt, és megjegyzi."""
-    prefix = "hu:" if key else "en:"
+    prefix = (lang() if key else "en") + ":"
     cache = store.data.get("meta", {})
     missing = {tt: series for tt, series in wanted if tt and prefix + tt not in cache}
     if missing:
@@ -436,7 +452,7 @@ def main(argv):
         poster = args.get("poster", "")
         page = site.get("torrents.php?action=details&id=" + str(int(args["id"])))
         plot, samples = parse_details(page)
-        xbmc.log("[nCore saját] adatlap: %d mintakép, leírás %d karakter" % (len(samples), len(plot)), xbmc.LOGINFO)
+        xbmc.log("[nCore Tv +] adatlap: %d mintakép, leírás %d karakter" % (len(samples), len(plot)), xbmc.LOGINFO)
         tt = args.get("imdb") or (re.search(r"imdb\.com/title/(tt\d+)", page) or ["", ""])[1]
         entry = {"id": args["id"], "title": args.get("title", ""), "year": args.get("year", ""), "poster": poster,
                  "series": args.get("series", ""), "imdb": tt}
@@ -507,7 +523,7 @@ def main(argv):
     if action == "ncorebm":
         batch = []
         rows = parse_list(site.get("bookmarks.php"))
-        xbmc.log("[nCore saját] könyvjelzők: %d" % len(rows), xbmc.LOGINFO)
+        xbmc.log("[nCore Tv +] könyvjelzők: %d" % len(rows), xbmc.LOGINFO)
         fetched = 5
     while fetched < 5 and len(rows) < 20:
         batch = parse_list(site.get(list_query(args.get("tipus"), search or within, page + fetched, sort, miben)))
