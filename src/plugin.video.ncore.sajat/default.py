@@ -180,6 +180,23 @@ def imdb_search(query):
             for d in data.get("d", []) if d.get("id", "").startswith("tt")]
 
 
+def tmdb_key():
+    """Az addon saját TMDB-kulcsa, üresen az appé (TVision); Kodiban csak a sajátja."""
+    return xbmcaddon.Addon().getSetting("tmdb_key").strip() or getattr(xbmc, "tvision_tmdb_key", lambda: "")()
+
+
+def tmdb_get(path, key, **q):
+    """TMDB-hívás; a v3 kulcs paraméterként, a v4 „Read Access Token” (eyJ…) Bearer-fejlécben megy."""
+    bearer = key.startswith("eyJ")
+    url = "https://api.themoviedb.org/3%s?%s" % (path, urllib.parse.urlencode(q if bearer else dict(q, api_key=key)))
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", **({"Authorization": "Bearer " + key} if bearer else {})})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def lang():
     """A készülék nyelve (ISO 639-1, pl. "hu"); a TVision/Kodi beállításából jön."""
     return xbmc.getLanguage(xbmc.ISO_639_1) or "hu"
@@ -189,8 +206,7 @@ def genre_names(key, series, lg):
     """{azonosító: név} a TMDB műfaj-listájából a készülék nyelvén (magyarul a beépített lista)."""
     if lg == "hu":
         return GENRES
-    data = fetch_json("https://api.themoviedb.org/3/genre/%s/list?%s" % (
-        "tv" if series else "movie", urllib.parse.urlencode({"api_key": key, "language": lg})))
+    data = tmdb_get("/genre/%s/list" % ("tv" if series else "movie"), key, language=lg)
     return {g["id"]: g["name"] for g in data.get("genres", [])}
 
 
@@ -198,8 +214,7 @@ def summary(tt, series, key=""):
     """(műfaj, rövid leírás): TMDB-kulccsal a készülék nyelvén, anélkül a Cinemeta angol leírása magyar műfajjal."""
     if key:
         lg = lang()
-        found = fetch_json("https://api.themoviedb.org/3/find/%s?%s" % (tt, urllib.parse.urlencode(
-            {"api_key": key, "external_source": "imdb_id", "language": lg})))
+        found = tmdb_get("/find/" + tt, key, external_source="imdb_id", language=lg)
         for r in (found.get("tv_results" if series else "movie_results") or [])[:1]:
             if r.get("overview"):
                 names = genre_names(key, series, lg)
@@ -457,7 +472,7 @@ def main(argv):
         entry = {"id": args["id"], "title": args.get("title", ""), "year": args.get("year", ""), "poster": poster,
                  "series": args.get("series", ""), "imdb": tt}
         if tt and addon.getSetting("imdb_info") != "false":
-            head = summaries(store, [(tt, bool(entry["series"]))], addon.getSetting("tmdb_key").strip()).get(tt, [])
+            head = summaries(store, [(tt, bool(entry["series"]))], tmdb_key()).get(tt, [])
             plot = "\n\n".join(x for x in ("\n".join(x for x in head if x), plot, imdb_info(tt, entry["series"])) if x)
         play = url(action="play", **entry)
         info = {"title": args.get("title", ""), "year": args.get("year", ""), "plot": plot}
@@ -541,7 +556,7 @@ def main(argv):
     watched = set(store.items("watched"))
     described = {}
     if addon.getSetting("imdb_info") != "false" and not music:
-        described = summaries(store, [(r["imdb"], bool(SERIES.search(r["name"]))) for r in rows], addon.getSetting("tmdb_key").strip())
+        described = summaries(store, [(r["imdb"], bool(SERIES.search(r["name"]))) for r in rows], tmdb_key())
     for r in rows:
         label = "%s (%d)" % (r["title"], r["year"]) if r["year"] else r["title"]
         facts = "%s · %d seed" % (r["size"], r["seed"])
