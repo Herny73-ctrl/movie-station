@@ -29,7 +29,7 @@
     <description lang="hu">A lejátszáshoz telepíteni kell az Elementum addont (ugyanebből a tárolóból érhető el), nélküle a filmek nem indulnak. nCore-fiók szükséges.</description>
     <platform>all</platform>
   </extension>
-</addon><addon id="plugin.video.elementum" name="Elementum" version="0.1.120" provider-name="elgatito">
+</addon><addon id="plugin.video.elementum" name="Elementum +" version="0.1.120.1" provider-name="elgatito">
     <requires>
         <import addon="xbmc.addon" version="16.0.0" />
         <import addon="repository.elementumorg" optional="true" />
@@ -72,7 +72,7 @@
             <screenshot>resources/screenshots/webui.png</screenshot>
         </assets>
     </extension>
-</addon><addon id="script.elementum.burst" name="Elementum [COLOR FFFF6B00]Burst[/COLOR]" version="0.0.104" provider-name="elgatito">
+</addon><addon id="script.elementum.burst" name="Elementum [COLOR FFFF6B00]Burst[/COLOR] +" version="0.0.104.1" provider-name="elgatito">
     <requires>
         <import addon="xbmc.python" version="3.0.0" />
         <import addon="plugin.video.elementum" optional="true" />
