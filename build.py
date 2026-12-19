@@ -36,6 +36,38 @@ def upload(aid, ver, data):
     print("feltöltve:", name)
 
 
+PLUS = ".1"   # a hivatalos verzió + ez: a mi módosításunk újabb, így a frissítés lecseréli a hivatalosat
+
+
+def edit(files, path, old, new):
+    data = files[path].decode("utf8")
+    assert data.count(old) == 1, (path, old)
+    files[path] = data.replace(old, new).encode("utf8")
+
+
+def plus_elementum(files, ver):
+    """Elementum +: a hivatalos csomag, hosszabb időtúllépésekkel és keresés-gyorsítótárral (lassú torrentnél ne szakadjon meg)."""
+    a, s = "plugin.video.elementum/addon.xml", "plugin.video.elementum/resources/settings.xml"
+    edit(files, a, 'name="Elementum" version="%s"' % ver, 'name="Elementum +" version="%s%s"' % (ver, PLUS))
+    edit(files, s, 'id="buffer_timeout" label="30088" type="slider" option="int" range="10,5,600" default="60"',
+         'id="buffer_timeout" label="30088" type="slider" option="int" range="10,5,600" default="120"')
+    edit(files, s, 'id="magnet_resolve_timeout" label="30610" type="slider" option="int" range="1,1,600" default="60"',
+         'id="magnet_resolve_timeout" label="30610" type="slider" option="int" range="1,1,600" default="90"')
+    edit(files, s, 'id="use_cache_search" label="30389" type="bool" default="false"',
+         'id="use_cache_search" label="30389" type="bool" default="true"')
+
+
+def plus_burst(files, ver):
+    """Burst +: a „Kiegyensúlyozott” rendezés streamelésre: seed ≤60, 15 GB fölött a méret osztja a pontot, a REMUX felez."""
+    edit(files, "script.elementum.burst/addon.xml", 'version="%s"' % ver, 'version="%s%s"' % (ver, PLUS))
+    edit(files, "script.elementum.burst/addon.xml", "Burst[/COLOR]\"", "Burst[/COLOR] +\"")
+    p = "script.elementum.burst/burst/provider.py"
+    edit(files, p, "from .utils import ADDON_PATH, get_int, clean_size,", "from .utils import ADDON_PATH, get_int, size_int, clean_size,")
+    edit(files, p, "sort_balance = (sort_seeds + 1) * 3 * sort_resolution",
+         "sort_balance = (min(sort_seeds, 60) + 1) * 3 * sort_resolution / (1 + max(0.0, size_int(size) / 1e9 - 15) / 5) "
+         "/ (2 if 'remux' in name.lower() else 1)  # Movie Station")
+
+
 def pack(files):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -66,7 +98,7 @@ def get(url):
 def elementum():
     rel = json.loads(get("https://api.github.com/repos/elgatito/plugin.video.elementum/releases/latest"))
     aid, ver = "plugin.video.elementum", rel["tag_name"].lstrip("v")
-    name = f"{aid}-{ver}.zip"
+    name = f"{aid}-{ver}{PLUS}.zip"
     if published(aid, name):
         data = get(f"{DATA}{aid}/{name}")
     else:
@@ -77,11 +109,12 @@ def elementum():
             assert asset["digest"] == "sha256:" + hashlib.sha256(raw).hexdigest(), "hibás ellenőrzőösszeg: " + asset["name"]
             with zipfile.ZipFile(io.BytesIO(raw)) as z:
                 files.update({n: z.read(n) for n in z.namelist() if not n.endswith("/")})
+        plus_elementum(files, ver)
         data = pack(files)
-        upload(aid, ver, data)
+        upload(aid, ver + PLUS, data)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         a = ET.fromstring(z.read(aid + "/addon.xml"))
-    assert a.get("version") == ver, "az addon.xml verziója nem egyezik a kiadással"
+    assert a.get("version") == ver + PLUS, "az addon.xml verziója nem egyezik a kiadással"
     return a
 
 
@@ -89,17 +122,22 @@ def burst():
     """Elementum Burst (keresőszolgáltatók): a hivatalos kiadás zipje változtatás nélkül; az Elementum függősége, így vele települ."""
     rel = json.loads(get("https://api.github.com/repos/elgatito/script.elementum.burst/releases/latest"))
     aid, ver = "script.elementum.burst", rel["tag_name"].lstrip("v")
-    name = f"{aid}-{ver}.zip"
+    name = f"{aid}-{ver}{PLUS}.zip"
     if published(aid, name):
         data = get(f"{DATA}{aid}/{name}")
     else:
-        asset = next(a for a in rel["assets"] if a["name"] == name)
-        data = get(asset["browser_download_url"])
-        assert asset["digest"] == "sha256:" + hashlib.sha256(data).hexdigest(), "hibás ellenőrzőösszeg: " + name
-        upload(aid, ver, data)
+        src = f"{aid}-{ver}.zip"
+        asset = next(a for a in rel["assets"] if a["name"] == src)
+        raw = get(asset["browser_download_url"])
+        assert asset["digest"] == "sha256:" + hashlib.sha256(raw).hexdigest(), "hibás ellenőrzőösszeg: " + src
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            files = {n: z.read(n) for n in z.namelist() if not n.endswith("/")}
+        plus_burst(files, ver)
+        data = pack(files)
+        upload(aid, ver + PLUS, data)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         a = ET.fromstring(z.read(aid + "/addon.xml"))
-    assert a.get("version") == ver, "az addon.xml verziója nem egyezik a kiadással"
+    assert a.get("version") == ver + PLUS, "az addon.xml verziója nem egyezik a kiadással"
     return a
 
 
