@@ -36,7 +36,7 @@ def upload(aid, ver, data):
     print("feltöltve:", name)
 
 
-PLUS = ".1"   # a hivatalos verzió + ez: a mi módosításunk újabb, így a frissítés lecseréli a hivatalosat
+PLUS = ".2"   # a hivatalos verzió + ez: a mi módosításunk újabb, így a frissítés lecseréli a hivatalosat
 
 
 def edit(files, path, old, new):
@@ -55,6 +55,10 @@ def plus_elementum(files, ver):
          'id="magnet_resolve_timeout" label="30610" type="slider" option="int" range="1,1,600" default="90"')
     edit(files, s, 'id="use_cache_search" label="30389" type="bool" default="false"',
          'id="use_cache_search" label="30389" type="bool" default="true"')
+    # az addon a motort elavultnak hiszi, ha a verziója nagyobb a bin/*/version fájlénál, és mást tölt le: a mellékelt motor verziója az addoné legyen
+    for n in files:
+        if n.startswith("plugin.video.elementum/resources/bin/") and n.endswith("/version"):
+            files[n] = ("v%s%s\n" % (ver, PLUS)).encode()
 
 
 def plus_burst(files, ver):
