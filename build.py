@@ -85,6 +85,24 @@ def elementum():
     return a
 
 
+def burst():
+    """Elementum Burst (keresőszolgáltatók): a hivatalos kiadás zipje változtatás nélkül; az Elementum függősége, így vele települ."""
+    rel = json.loads(get("https://api.github.com/repos/elgatito/script.elementum.burst/releases/latest"))
+    aid, ver = "script.elementum.burst", rel["tag_name"].lstrip("v")
+    name = f"{aid}-{ver}.zip"
+    if published(aid, name):
+        data = get(f"{DATA}{aid}/{name}")
+    else:
+        asset = next(a for a in rel["assets"] if a["name"] == name)
+        data = get(asset["browser_download_url"])
+        assert asset["digest"] == "sha256:" + hashlib.sha256(data).hexdigest(), "hibás ellenőrzőösszeg: " + name
+        upload(aid, ver, data)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        a = ET.fromstring(z.read(aid + "/addon.xml"))
+    assert a.get("version") == ver, "az addon.xml verziója nem egyezik a kiadással"
+    return a
+
+
 def main():
     entries = []
     for aid in sorted(os.listdir("src")):
@@ -96,6 +114,7 @@ def main():
                     files[os.path.relpath(p, "src").replace(os.sep, "/")] = open(p, "rb").read()
         entries.append(local(files))
     entries.append(elementum())
+    entries.append(burst())
     repo_files = {f"{REPO_ID}/addon.xml": REPO_XML.encode()}
     entries.append(local(repo_files))
     root = ET.Element("addons")
