@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.torrentplus" name="Torrent +" version="0.1.0" provider-name="Movie Station">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0" />
+        <import addon="plugin.video.elementum" />
+        <import addon="script.elementum.burst" />
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="hu_HU">Torrent keresés, magnet és .torrent lejátszás egy helyen</summary>
+        <description lang="hu_HU">Keresés a Burst szolgáltatóiban, magnet-link vagy .torrent-fájl (hivatkozás, NAS/hálózati mappa) megnyitása és lejátszása az Elementum motorral. Az Elementum + és az Elementum Burst a telepítéssel együtt települ.</description>
+        <summary lang="en_GB">Torrent search, magnet and .torrent playback in one place</summary>
+        <description lang="en_GB">Search through Burst providers, open a magnet link or .torrent file (link or network folder) and play it with the Elementum engine. Elementum and Elementum Burst are installed with it.</description>
+        <platform>all</platform>
+        <assets><icon>icon.png</icon></assets>
+    </extension>
+</addon>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+    <category label="Torrent +">
+        <setting id="folder" type="text" label="Mappa a .torrent fájlokkal (pl. smb://nas/torrent/)" default="" />
+    </category>
+</settings>
