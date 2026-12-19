@@ -36,7 +36,7 @@ def upload(aid, ver, data):
     print("feltöltve:", name)
 
 
-PLUS = ".3"   # a hivatalos verzió + ez: a mi módosításunk újabb, így a frissítés lecseréli a hivatalosat
+PLUS = ".4"   # a hivatalos verzió + ez: a mi módosításunk újabb, így a frissítés lecseréli a hivatalosat
 
 
 def edit(files, path, old, new):
@@ -57,6 +57,10 @@ def plus_elementum(files, ver):
          'id="use_cache_search" label="30389" type="bool" default="true"')
     # a Burst nélkül nincs forrás („no links”): függőségként települjön vele együtt
     edit(files, a, '<import addon="script.module.kodi-six" />', '<import addon="script.module.kodi-six" />\n        <import addon="script.elementum.burst" />')
+    # a motor letöltése csak akkor kell, ha nincs bináris: a verzióösszehasonlítás a „+” verziószámmal minden indításkor újraletöltené a 48 MB-ot
+    edit(files, "plugin.video.elementum/resources/site-packages/elementum/daemon.py",
+         "if not os.path.exists(binary_path) or not installed_version or version_tuple(ADDON_VERSION) > version_tuple(installed_version):",
+         "if not os.path.exists(binary_path) or not installed_version:")
     # az addon a motort elavultnak hiszi, ha a verziója nagyobb a bin/*/version fájlénál, és mást tölt le: a mellékelt motor verziója az addoné legyen
     for n in files:
         if n.startswith("plugin.video.elementum/resources/bin/") and n.endswith("/version"):
